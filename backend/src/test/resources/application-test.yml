@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:crud_test;MODE=MSSQLServer;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=FALSE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;INIT=CREATE SCHEMA IF NOT EXISTS dbo
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
