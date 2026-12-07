@@ -1,23 +1,38 @@
-export interface UserAddress {
-  state: string;
-  street: string;
-  number: string;
+export interface ApiMessage {
+  category: 'INFO' | 'WARN' | 'ERROR';
+  code: string | null;
+  text: string;
+}
+
+export interface ApiSingleResponse<T> {
+  data: T;
+  message: ApiMessage;
+}
+
+export interface ApiListResponse<T> {
+  data: T[];
+  total: number;
+  message: ApiMessage;
 }
 
 export interface UserPayload {
-  fullName: string;
-  birthDate: string;
+  nome: string;
+  dataNascimento: string;
   email: string;
-  password?: string;
-  address: UserAddress;
+  senha?: string;
+  uf: string;
+  logradouro: string;
+  numero: string;
 }
 
 export interface User {
-  id: string;
-  fullName: string;
-  birthDate: string;
+  id: number;
+  nome: string;
+  dataNascimento: string;
   email: string;
-  address: UserAddress;
-  createdAt: string;
-  updatedAt: string;
+  uf: string;
+  logradouro: string;
+  numero: string;
+  dataCriacao: string;
+  dataAtualizacao: string;
 }

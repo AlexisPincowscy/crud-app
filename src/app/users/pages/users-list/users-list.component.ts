@@ -20,11 +20,11 @@ export class UsersListComponent implements OnInit {
 
   protected readonly isLoadingUsers = signal(true);
   protected readonly errorMessage = signal('');
-  protected readonly userIdBeingDeleted = signal<string | null>(null);
+  protected readonly userIdBeingDeleted = signal<number | null>(null);
   protected readonly nameSearch = signal('');
   protected readonly visibleUsers = computed(() => {
     const normalizedSearch = this.nameSearch().trim().toLowerCase();
-    return this.loadedUsers().filter((user) => user.fullName.toLowerCase().includes(normalizedSearch));
+    return this.loadedUsers().filter((user) => user.nome.toLowerCase().includes(normalizedSearch));
   });
 
   ngOnInit(): void {
@@ -36,7 +36,7 @@ export class UsersListComponent implements OnInit {
   }
 
   protected deleteUser(user: User): void {
-    if (!window.confirm(`Deseja remover ${user.fullName}?`)) {
+    if (!window.confirm(`Deseja remover ${user.nome}?`)) {
       return;
     }
 

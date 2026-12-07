@@ -22,30 +22,30 @@
     }
 
     <div class="form-grid">
-      <div class="form-field" [class.invalid]="showFieldError('fullName')">
+      <div class="form-field" [class.invalid]="showFieldError('nome')">
         <label for="fullName">Nome completo</label>
         <input
           id="fullName"
           type="text"
           class="form-control"
           placeholder="Nome completo"
-          formControlName="fullName"
+          formControlName="nome"
         />
-        @if (showFieldError('fullName')) {
+        @if (showFieldError('nome')) {
           <span class="field-error">Informe um nome com ao menos 3 caracteres.</span>
         }
       </div>
 
-      <div class="form-field" [class.invalid]="showFieldError('birthDate')">
+      <div class="form-field" [class.invalid]="showFieldError('dataNascimento')">
         <label for="birthDate">Data de nascimento</label>
         <input
           id="birthDate"
           type="date"
           class="form-control"
-          formControlName="birthDate"
+          formControlName="dataNascimento"
           [max]="maxBirthDate"
         />
-        @if (showFieldError('birthDate')) {
+        @if (showFieldError('dataNascimento')) {
           <span class="field-error">Escolha uma data valida.</span>
         }
       </div>
@@ -64,7 +64,7 @@
         }
       </div>
 
-      <div class="form-field" [class.invalid]="showFieldError('password')">
+      <div class="form-field" [class.invalid]="showFieldError('senha')">
         <label for="password">{{ isEditMode() ? 'Nova senha (opcional)' : 'Senha' }}</label>
         <input
           id="password"
@@ -72,39 +72,39 @@
           class="form-control"
           autocomplete="new-password"
           maxlength="128"
-          formControlName="password"
+          formControlName="senha"
         />
-        @if (showFieldError('password')) {
+        @if (showFieldError('senha')) {
           <span class="field-error">Use ao menos 8 caracteres, combinando letras, numeros e um caractere especial.</span>
         }
       </div>
     </div>
 
-    <div class="address-grid" formGroupName="address">
+    <div class="address-grid">
       <h2>Endereco</h2>
       <div class="form-grid">
-        <div class="form-field" [class.invalid]="showFieldError('address.state')">
+        <div class="form-field" [class.invalid]="showFieldError('uf')">
           <label for="state">UF</label>
-          <select id="state" class="form-control" formControlName="state">
+          <select id="state" class="form-control" formControlName="uf">
             <option value="">Selecione</option>
             @for (state of brazilianStates; track state.code) {
               <option [value]="state.code">{{ state.code }} - {{ state.name }}</option>
             }
           </select>
-          @if (showFieldError('address.state')) {
+          @if (showFieldError('uf')) {
             <span class="field-error">Escolha uma UF.</span>
           }
         </div>
 
-        <div class="form-field" [class.invalid]="showFieldError('address.street')">
+        <div class="form-field" [class.invalid]="showFieldError('logradouro')">
           <label for="street">Logradouro</label>
-          <input id="street" type="text" class="form-control" formControlName="street" />
-          @if (showFieldError('address.street')) {
+          <input id="street" type="text" class="form-control" formControlName="logradouro" />
+          @if (showFieldError('logradouro')) {
             <span class="field-error">Informe o logradouro.</span>
           }
         </div>
 
-        <div class="form-field" [class.invalid]="showFieldError('address.number')">
+        <div class="form-field" [class.invalid]="showFieldError('numero')">
           <label for="number">Numero</label>
           <input
             id="number"
@@ -112,9 +112,9 @@
             inputmode="numeric"
             maxlength="32"
             class="form-control"
-            formControlName="number"
+            formControlName="numero"
           />
-          @if (showFieldError('address.number')) {
+          @if (showFieldError('numero')) {
             <span class="field-error">Informe o numero.</span>
           }
         </div>

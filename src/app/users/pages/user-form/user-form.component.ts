@@ -23,7 +23,7 @@ export class UserFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly usersApi = inject(UsersApi);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly currentUserId = signal<string | null>(null);
+  private readonly currentUserId = signal<number | null>(null);
   private readonly userLoadFailed = signal(false);
   private readonly isSavingUser = signal(false);
 
@@ -38,15 +38,13 @@ export class UserFormComponent implements OnInit {
   );
 
   protected readonly form = this.formBuilder.group({
-    fullName: ['', [Validators.required, Validators.minLength(3)]],
-    birthDate: ['', Validators.required],
+    nome: ['', [Validators.required, Validators.minLength(3)]],
+    dataNascimento: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, PASSWORD_POLICY]],
-    address: this.formBuilder.group({
-      state: ['', Validators.required],
-      street: ['', Validators.required],
-      number: ['', [Validators.required, Validators.pattern(/^[0-9]{1,32}$/)]]
-    })
+    senha: ['', [Validators.required, PASSWORD_POLICY]],
+    uf: ['', Validators.required],
+    logradouro: ['', Validators.required],
+    numero: ['', [Validators.required, Validators.pattern(/^[0-9]{1,32}$/)]]
   });
 
   ngOnInit(): void {
@@ -62,8 +60,8 @@ export class UserFormComponent implements OnInit {
       return;
     }
 
-    const { password, ...registrationFields } = this.form.getRawValue();
-    const userData: UserPayload = { ...registrationFields, password: password || undefined };
+    const { senha, ...registrationFields } = this.form.getRawValue();
+    const userData: UserPayload = { ...registrationFields, senha: senha || undefined };
     const userId = this.currentUserId();
     const saveRequest = userId === null
       ? this.usersApi.createUser(userData)
@@ -77,7 +75,7 @@ export class UserFormComponent implements OnInit {
     ).subscribe({
       next: () => this.router.navigate(['/users']),
       error: (httpError: HttpErrorResponse) => this.errorMessage.set(httpError.status === 400
-        ? 'Revise os dados do formulário.'
+        ? httpError.error?.text ?? 'Revise os dados do formulário.'
         : 'Não foi possível salvar o usuário.')
     });
   }
@@ -93,7 +91,10 @@ export class UserFormComponent implements OnInit {
 
   private observeUserRoute(): void {
     this.activatedRoute.paramMap.pipe(
-      map((routeParams) => routeParams.get('id')),
+      map((routeParams) => {
+        const routeId = routeParams.get('id');
+        return routeId === null ? null : Number(routeId);
+      }),
       switchMap((userId) => {
         this.prepareFormForRoute(userId);
         return userId === null ? of(null) : this.usersApi.getUser(userId).pipe(
@@ -115,14 +116,14 @@ export class UserFormComponent implements OnInit {
     });
   }
 
-  private prepareFormForRoute(userId: string | null): void {
+  private prepareFormForRoute(userId: number | null): void {
     this.currentUserId.set(userId);
     this.isLoadingUser.set(this.isEditMode());
     this.userLoadFailed.set(false);
     this.errorMessage.set('');
     this.form.reset();
 
-    const passwordControl = this.form.controls.password;
+    const passwordControl = this.form.controls.senha;
     passwordControl.setValidators(this.isEditMode()
       ? PASSWORD_POLICY
       : [Validators.required, PASSWORD_POLICY]);

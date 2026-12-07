@@ -7,22 +7,26 @@ import { User } from '../../models/user.model';
 
 const usersMock: User[] = [
   {
-    id: '1',
-    fullName: 'Jane Doe',
-    birthDate: new Date('1990-05-10').toISOString(),
+    id: 1,
+    nome: 'Jane Doe',
+    dataNascimento: new Date('1990-05-10').toISOString(),
     email: 'jane@example.com',
-    address: { state: 'SP', street: 'Rua A', number: '10' },
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    uf: 'SP',
+    logradouro: 'Rua A',
+    numero: '10',
+    dataCriacao: new Date().toISOString(),
+    dataAtualizacao: new Date().toISOString()
   },
   {
-    id: '2',
-    fullName: 'John Doe',
-    birthDate: new Date('1985-02-20').toISOString(),
+    id: 2,
+    nome: 'John Doe',
+    dataNascimento: new Date('1985-02-20').toISOString(),
     email: 'john@example.com',
-    address: { state: 'RJ', street: 'Rua B', number: '20' },
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    uf: 'RJ',
+    logradouro: 'Rua B',
+    numero: '20',
+    dataCriacao: new Date().toISOString(),
+    dataAtualizacao: new Date().toISOString()
   }
 ];
 
