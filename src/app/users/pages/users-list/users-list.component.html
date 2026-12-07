@@ -2,7 +2,7 @@
   <div class="page-header">
     <div>
       <h1>Usuários</h1>
-      <p class="muted-text">Gerencie cadastros utilizando armazenamento local.</p>
+      <p class="muted-text">Gerencie os cadastros de usuários.</p>
     </div>
 
     <a class="btn btn-primary" routerLink="/users/new">Novo usuário</a>
@@ -15,12 +15,18 @@
       type="search"
       class="form-control search-input"
       placeholder="Buscar usuário por nome"
-      [value]="searchTerm()"
-      (input)="handleSearch($event.target.value)"
+      [value]="nameSearch()"
+      (input)="updateNameSearch($event.target.value)"
     />
   </div>
 
-  <ng-container *ngIf="filteredUsers().length; else emptyState">
+  @if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+  }
+  @if (isLoadingUsers()) {
+    <p role="status">Carregando usuários…</p>
+  }
+  @if (visibleUsers().length) {
     <div class="table-wrapper">
       <table class="table">
         <thead>
@@ -32,33 +38,37 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let user of filteredUsers(); trackBy: trackById">
-            <td data-label="Nome">
-              <div class="user-cell">
-                <span class="user-name">{{ user.fullName }}</span>
-                <span class="user-address">
-                  {{ user.address.street }}, {{ user.address.number }} – {{ user.address.state }}
-                </span>
-              </div>
-            </td>
-            <td data-label="E-mail">{{ user.email }}</td>
-            <td data-label="Data de nascimento">{{ user.birthDate | date: 'dd/MM/yyyy' }}</td>
-            <td data-label="Ações">
-              <div class="actions-row">
-                <a class="btn btn-secondary btn-sm" [routerLink]="['/users', user.id, 'edit']">Editar</a>
-                <button class="btn btn-danger btn-sm" type="button" (click)="handleDelete(user)">Excluir</button>
-              </div>
-            </td>
-          </tr>
+          @for (user of visibleUsers(); track user.id) {
+            <tr>
+              <td data-label="Nome">
+                <div class="user-cell">
+                  <span class="user-name">{{ user.nome }}</span>
+                  <span class="user-address">
+                    {{ user.logradouro }}, {{ user.numero }} – {{ user.uf }}
+                  </span>
+                </div>
+              </td>
+              <td data-label="E-mail">{{ user.email }}</td>
+              <td data-label="Data de nascimento">{{ user.dataNascimento | date: 'dd/MM/yyyy' }}</td>
+              <td data-label="Ações">
+                <div class="actions-row">
+                  <a class="btn btn-secondary btn-sm" [routerLink]="['/users', user.id, 'edit']">Editar</a>
+                  <button class="btn btn-danger btn-sm" type="button" [disabled]="userIdBeingDeleted() !== null" (click)="deleteUser(user)">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
-  </ng-container>
+  } @else if (!isLoadingUsers() && !errorMessage()) {
+    <div class="page empty-state">
+      @if (nameSearch().trim()) {
+        <p>Nenhum usuário encontrado.</p>
+      } @else {
+        <p>Nenhum usuário cadastrado até o momento.</p>
+        <a class="btn btn-primary" routerLink="/users/new">Cadastrar primeiro usuário</a>
+      }
+    </div>
+  }
 </section>
-
-<ng-template #emptyState>
-  <div class="page empty-state">
-    <p>Nenhum usuário cadastrado até o momento.</p>
-    <a class="btn btn-primary" routerLink="/users/new">Cadastrar primeiro usuário</a>
-  </div>
-</ng-template>
