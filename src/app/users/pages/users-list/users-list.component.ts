@@ -1,41 +1,63 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { UserService } from '../../services/user.service';
+import { finalize } from 'rxjs';
+import { UsersApi } from '../../api/users-api';
 import { User } from '../../models/user.model';
 
 @Component({
   selector: 'app-users-list',
-  standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class UsersListComponent {
-  private readonly userService = inject(UserService);
-  private readonly users = this.userService.users;
-  protected readonly searchTerm = signal('');
-  protected readonly filteredUsers = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    if (!term) {
-      return this.users();
-    }
-    return this.users().filter((user) => user.fullName.toLowerCase().includes(term));
+export class UsersListComponent implements OnInit {
+  private readonly usersApi = inject(UsersApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly loadedUsers = signal<User[]>([]);
+
+  protected readonly isLoadingUsers = signal(true);
+  protected readonly errorMessage = signal('');
+  protected readonly userIdBeingDeleted = signal<string | null>(null);
+  protected readonly nameSearch = signal('');
+  protected readonly visibleUsers = computed(() => {
+    const normalizedSearch = this.nameSearch().trim().toLowerCase();
+    return this.loadedUsers().filter((user) => user.fullName.toLowerCase().includes(normalizedSearch));
   });
 
-  protected trackById(_: number, user: User): string {
-    return user.id;
+  ngOnInit(): void {
+    this.loadUsers();
   }
 
-  protected handleSearch(value: string): void {
-    this.searchTerm.set(value);
+  protected updateNameSearch(searchText: string): void {
+    this.nameSearch.set(searchText);
   }
 
-  protected handleDelete(user: User): void {
-    const shouldDelete = confirm(`Deseja remover ${user.fullName}?`);
-    if (shouldDelete) {
-      this.userService.delete(user.id);
+  protected deleteUser(user: User): void {
+    if (!window.confirm(`Deseja remover ${user.fullName}?`)) {
+      return;
     }
+
+    this.errorMessage.set('');
+    this.userIdBeingDeleted.set(user.id);
+    this.usersApi.deleteUser(user.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.userIdBeingDeleted.set(null))
+    ).subscribe({
+      next: () => this.loadedUsers.update((users) => users.filter(({ id }) => id !== user.id)),
+      error: () => this.errorMessage.set('Não foi possível excluir o usuário.')
+    });
+  }
+
+  private loadUsers(): void {
+    this.usersApi.listUsers().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.isLoadingUsers.set(false))
+    ).subscribe({
+      next: (users) => this.loadedUsers.set(users),
+      error: () => this.errorMessage.set('Não foi possível carregar os usuários.')
+    });
   }
 }

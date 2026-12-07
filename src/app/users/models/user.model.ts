@@ -4,21 +4,20 @@ export interface UserAddress {
   number: string;
 }
 
+export interface UserPayload {
+  fullName: string;
+  birthDate: string;
+  email: string;
+  password?: string;
+  address: UserAddress;
+}
+
 export interface User {
   id: string;
   fullName: string;
-  birthDate: string; // ISO8601 string
+  birthDate: string;
   email: string;
-  password: string;
   address: UserAddress;
   createdAt: string;
   updatedAt: string;
 }
-
-export type UserPayload = {
-  fullName: string;
-  birthDate: string;
-  email: string;
-  password: string;
-  address: UserAddress;
-};

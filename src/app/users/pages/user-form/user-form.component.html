@@ -1,5 +1,5 @@
 <section class="page user-form">
-  <form [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+  <form [formGroup]="form" (ngSubmit)="saveUser()" novalidate>
     <div class="page-header">
       <div>
         <h1>{{ pageTitle() }}</h1>
@@ -14,8 +14,15 @@
 
     </div>
 
+    @if (isLoadingUser()) {
+      <p role="status">Carregando usuário…</p>
+    }
+    @if (errorMessage()) {
+      <p role="alert">{{ errorMessage() }}</p>
+    }
+
     <div class="form-grid">
-      <div class="form-field" [class.invalid]="hasError('fullName')">
+      <div class="form-field" [class.invalid]="showFieldError('fullName')">
         <label for="fullName">Nome completo</label>
         <input
           id="fullName"
@@ -24,26 +31,26 @@
           placeholder="Nome completo"
           formControlName="fullName"
         />
-        <span class="field-error" *ngIf="hasError('fullName')">
-          Informe um nome com ao menos 3 caracteres.
-        </span>
+        @if (showFieldError('fullName')) {
+          <span class="field-error">Informe um nome com ao menos 3 caracteres.</span>
+        }
       </div>
 
-      <div class="form-field" [class.invalid]="hasError('birthDate')">
+      <div class="form-field" [class.invalid]="showFieldError('birthDate')">
         <label for="birthDate">Data de nascimento</label>
         <input
           id="birthDate"
           type="date"
           class="form-control"
           formControlName="birthDate"
-          [max]="today"
+          [max]="maxBirthDate"
         />
-        <span class="field-error" *ngIf="hasError('birthDate')">
-          Escolha uma data valida.
-        </span>
+        @if (showFieldError('birthDate')) {
+          <span class="field-error">Escolha uma data valida.</span>
+        }
       </div>
 
-      <div class="form-field" [class.invalid]="hasError('email')">
+      <div class="form-field" [class.invalid]="showFieldError('email')">
         <label for="email">E-mail</label>
         <input
           id="email"
@@ -52,80 +59,80 @@
           placeholder="email@dominio.com"
           formControlName="email"
         />
-        <span class="field-error" *ngIf="hasError('email')">
-          Informe um e-mail valido.
-        </span>
+        @if (showFieldError('email')) {
+          <span class="field-error">Informe um e-mail valido.</span>
+        }
       </div>
 
-      <div class="form-field" [class.invalid]="hasError('password')">
-        <label for="password">Senha</label>
+      <div class="form-field" [class.invalid]="showFieldError('password')">
+        <label for="password">{{ isEditMode() ? 'Nova senha (opcional)' : 'Senha' }}</label>
         <input
           id="password"
           type="password"
           class="form-control"
-          placeholder="******"
+          autocomplete="new-password"
+          maxlength="128"
           formControlName="password"
         />
-        <span class="field-error" *ngIf="hasError('password')">
-          Use ao menos 8 caracteres, combinando letras, numeros e um caractere especial.
-        </span>
+        @if (showFieldError('password')) {
+          <span class="field-error">Use ao menos 8 caracteres, combinando letras, numeros e um caractere especial.</span>
+        }
       </div>
     </div>
 
     <div class="address-grid" formGroupName="address">
       <h2>Endereco</h2>
       <div class="form-grid">
-        <div class="form-field" [class.invalid]="hasError('address.state')">
+        <div class="form-field" [class.invalid]="showFieldError('address.state')">
           <label for="state">UF</label>
           <select id="state" class="form-control" formControlName="state">
             <option value="">Selecione</option>
-            <option *ngFor="let state of states" [value]="state.code">
-              {{ state.code }} - {{ state.name }}
-            </option>
+            @for (state of brazilianStates; track state.code) {
+              <option [value]="state.code">{{ state.code }} - {{ state.name }}</option>
+            }
           </select>
-          <span class="field-error" *ngIf="hasError('address.state')">
-            Escolha uma UF.
-          </span>
+          @if (showFieldError('address.state')) {
+            <span class="field-error">Escolha uma UF.</span>
+          }
         </div>
 
-        <div class="form-field" [class.invalid]="hasError('address.street')">
+        <div class="form-field" [class.invalid]="showFieldError('address.street')">
           <label for="street">Logradouro</label>
           <input id="street" type="text" class="form-control" formControlName="street" />
-          <span class="field-error" *ngIf="hasError('address.street')">
-            Informe o logradouro.
-          </span>
+          @if (showFieldError('address.street')) {
+            <span class="field-error">Informe o logradouro.</span>
+          }
         </div>
 
-        <div class="form-field" [class.invalid]="hasError('address.number')">
+        <div class="form-field" [class.invalid]="showFieldError('address.number')">
           <label for="number">Numero</label>
           <input
             id="number"
-            type="number"
+            type="text"
             inputmode="numeric"
-            min="0"
-            step="1"
+            maxlength="32"
             class="form-control"
             formControlName="number"
           />
-          <span class="field-error" *ngIf="hasError('address.number')">
-            Informe o numero.
-          </span>
+          @if (showFieldError('address.number')) {
+            <span class="field-error">Informe o numero.</span>
+          }
         </div>
       </div>
     </div>
 
     <div class="actions actions--inline">
-      <button type="submit" class="btn btn-primary">
+      <button type="submit" class="btn btn-primary" [disabled]="isSaveBlocked()">
         {{ isEditMode() ? 'Salvar' : 'Cadastrar' }}
       </button>
-      <button type="button" class="btn btn-secondary" (click)="handleCancel()">Cancelar</button>
+      <button type="button" class="btn btn-secondary" (click)="cancelEditing()">Cancelar</button>
     </div>
 
     <div class="actions actions--stacked">
-      <button type="submit" class="btn btn-primary">
+      <button type="submit" class="btn btn-primary" [disabled]="isSaveBlocked()">
         {{ isEditMode() ? 'Salvar' : 'Cadastrar' }}
       </button>
-      <button type="button" class="btn btn-secondary" (click)="handleCancel()">Cancelar</button>
+      <button type="button" class="btn btn-secondary" (click)="cancelEditing()">Cancelar</button>
     </div>
   </form>
 </section>
